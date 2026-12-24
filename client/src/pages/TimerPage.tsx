@@ -11,8 +11,18 @@ import {
   StickyNote,
   Info,
   X,
+  Grid3X3,
 } from 'lucide-react';
-import { PenaltyType, SolveRecord } from '../cube-engine';
+import {
+  applyMoves,
+  createSolvedCube,
+  CubeState,
+  FaceIndex,
+  FaceName,
+  PenaltyType,
+  SolveRecord,
+  WCA_COLORS,
+} from '../cube-engine';
 import { useCubeStore } from '../stores/useCubeStore';
 import { useTimerStore } from '../stores/useTimerStore';
 import { useAppStore } from '../stores/useAppStore';
@@ -30,6 +40,61 @@ type TimerPhase =
   | 'ready'
   | 'running'
   | 'stopped';
+
+const SCRAMBLE_NET_FACES: {
+  name: FaceName;
+  index: FaceIndex;
+  column: number;
+  row: number;
+}[] = [
+  { name: 'U', index: 0, column: 2, row: 1 },
+  { name: 'L', index: 4, column: 1, row: 2 },
+  { name: 'F', index: 2, column: 2, row: 2 },
+  { name: 'R', index: 1, column: 3, row: 2 },
+  { name: 'B', index: 5, column: 4, row: 2 },
+  { name: 'D', index: 3, column: 2, row: 3 },
+];
+
+function ScrambleNet({ state }: { state: CubeState }) {
+  return (
+    <div
+      role="img"
+      aria-label={`2D unfolded ${state.puzzle} scramble`}
+      data-testid="scramble-net"
+      className="scramble-net mx-auto grid w-full max-w-[25rem] grid-cols-4 gap-1.5"
+    >
+      {SCRAMBLE_NET_FACES.map((face) => (
+        <div
+          key={face.name}
+          aria-label={`${face.name} face`}
+          className="scramble-net-face relative aspect-square min-w-0"
+          style={{ gridColumn: face.column, gridRow: face.row }}
+        >
+          <div
+            className="grid h-full w-full gap-[2px] overflow-hidden rounded-sm border border-black/70 bg-black/70 p-[2px]"
+            style={{ gridTemplateColumns: `repeat(${state.size}, minmax(0, 1fr))` }}
+          >
+            {Array.from({ length: state.size * state.size }, (_, sticker) => (
+              <span
+                key={sticker}
+                aria-hidden="true"
+                data-testid="scramble-net-sticker"
+                className="scramble-net-sticker rounded-[1px] border border-black/45"
+                style={{
+                  backgroundColor:
+                    WCA_COLORS[state.stickers[face.index * state.size * state.size + sticker] as FaceIndex],
+                }}
+              />
+            ))}
+          </div>
+          <span className="absolute -top-4 left-0 text-[9px] font-mono font-bold text-ink-muted">
+            {face.name}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function playBeep(freq = 880, durationMs = 90) {
   try {
@@ -90,6 +155,7 @@ export const TimerPage: React.FC = () => {
   const stats = useMemo(() => computeSessionStats(sessionSolves), [sessionSolves]);
 
   const [scramble, setScramble] = useState('Generating scramble...');
+  const [showScrambleNet, setShowScrambleNet] = useState(false);
   const [phase, setPhase] = useState<TimerPhase>('idle');
   const [displayMs, setDisplayMs] = useState<number>(0);
   const [inspectionRemainSec, setInspectionRemainSec] = useState<number>(inspectionSeconds);
@@ -100,6 +166,13 @@ export const TimerPage: React.FC = () => {
   const [inspectAvgN, setInspectAvgN] = useState<5 | 12 | null>(null);
   const [editingNoteSolve, setEditingNoteSolve] = useState<SolveRecord | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
+  const scrambleNetState = useMemo(
+    () =>
+      puzzle === 'megaminx' || scramble === 'Generating scramble...'
+        ? null
+        : applyMoves(createSolvedCube(puzzle), scramble),
+    [puzzle, scramble]
+  );
 
   const phaseRef = useRef<TimerPhase>('idle');
   phaseRef.current = phase;
@@ -368,8 +441,37 @@ export const TimerPage: React.FC = () => {
             >
               <RefreshCw className="w-4 h-4" />
             </button>
+            <button
+              type="button"
+              onClick={() => setShowScrambleNet((visible) => !visible)}
+              aria-expanded={showScrambleNet}
+              title={showScrambleNet ? 'Hide 2D scramble net' : 'Show 2D scramble net'}
+              className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors ${
+                showScrambleNet
+                  ? 'border-accent/50 bg-accent/10 text-accent'
+                  : 'border-subtle bg-elevated text-ink-secondary hover:text-accent'
+              }`}
+            >
+              <Grid3X3 className="h-3.5 w-3.5" />
+              2D
+            </button>
           </div>
         </div>
+
+        {showScrambleNet && (
+          <section
+            aria-label="2D scramble view"
+            className="scramble-net-panel mx-auto my-3 w-full max-w-xl rounded-xl border border-subtle bg-panel px-4 pb-3 pt-5 shadow-subtle"
+          >
+            {scrambleNetState ? (
+              <ScrambleNet state={scrambleNetState} />
+            ) : (
+              <p className="py-8 text-center text-xs text-ink-muted">
+                The 2D net is available for 2×2 to 5×5 cube scrambles.
+              </p>
+            )}
+          </section>
+        )}
 
         {/* Center Timer Pad */}
         <div

@@ -45,6 +45,10 @@ test.describe('Rubik Ultimate 2.0 E2E', () => {
     // 5. Speed Timer 2.0: inspect & time a solve via pointer hold + stop, then reload to verify persistence
     await page.getByTestId('nav-timer').click();
     await expect(page.getByTestId('timer-display')).toBeVisible();
+    await page.getByRole('button', { name: '2D', exact: true }).click();
+    await expect(page.getByTestId('scramble-net')).toBeVisible();
+    await expect(page.getByTestId('scramble-net-sticker')).toHaveCount(54);
+    await page.getByRole('button', { name: '2D', exact: true }).click();
 
     const pad = page.getByTestId('timer-pad');
     await pad.dispatchEvent('pointerdown');

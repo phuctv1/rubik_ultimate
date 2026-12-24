@@ -92,27 +92,43 @@
 .timer-readout--inspecting {
   --timer-glow: rgb(245 158 11 / 30%);
   border-color: rgb(245 158 11 / 24%);
+  animation: timer-inspection-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .timer-readout--holding_prepare {
   --timer-glow: rgb(244 63 94 / 32%);
   border-color: rgb(244 63 94 / 28%);
   transform: scale(0.985);
+  animation: timer-prepare-in 280ms ease-out both;
 }
 
 .timer-readout--ready {
   --timer-glow: rgb(16 185 129 / 36%);
   border-color: rgb(16 185 129 / 38%);
   transform: scale(1.025);
+  animation: timer-ready-pop 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .timer-readout--running {
   --timer-glow: rgb(6 182 212 / 42%);
   border-color: rgb(6 182 212 / 30%);
+  animation: timer-start 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.timer-readout--stopped {
+  animation: timer-finish 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .timer-readout--running::before {
   animation: timer-glow-pulse 1.6s ease-in-out infinite;
+}
+
+.timer-readout--running [data-testid='timer-display'] {
+  text-shadow: 0 0 28px rgb(6 182 212 / 20%);
+}
+
+.timer-readout--ready [data-testid='timer-display'] {
+  text-shadow: 0 0 28px rgb(16 185 129 / 22%);
 }
 
 .timer-readout--holding_prepare .timer-phase-label,
@@ -138,6 +154,38 @@
   transition: color 220ms ease;
 }
 
+.scramble-net-panel {
+  animation: scramble-panel-in 260ms ease-out both;
+}
+
+.scramble-net-face {
+  animation: scramble-face-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.scramble-net-face:nth-child(2) {
+  animation-delay: 35ms;
+}
+
+.scramble-net-face:nth-child(3) {
+  animation-delay: 70ms;
+}
+
+.scramble-net-face:nth-child(4) {
+  animation-delay: 105ms;
+}
+
+.scramble-net-face:nth-child(5) {
+  animation-delay: 140ms;
+}
+
+.scramble-net-face:nth-child(6) {
+  animation-delay: 175ms;
+}
+
+.scramble-net-sticker {
+  animation: sticker-reveal 420ms ease-out both;
+}
+
 @keyframes timer-glow-pulse {
   0%,
   100% {
@@ -160,11 +208,101 @@
   }
 }
 
+@keyframes timer-inspection-in {
+  from {
+    opacity: 0.65;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes timer-prepare-in {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(0.985);
+  }
+}
+
+@keyframes timer-ready-pop {
+  0% {
+    transform: scale(0.96);
+  }
+  65% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1.025);
+  }
+}
+
+@keyframes timer-start {
+  from {
+    opacity: 0.8;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes timer-finish {
+  0% {
+    transform: scale(1.025);
+  }
+  55% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes scramble-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scramble-face-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sticker-reveal {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .timer-readout,
   .timer-readout::before,
-  .timer-hint {
+  .timer-hint,
+  .scramble-net-panel,
+  .scramble-net-face,
+  .scramble-net-sticker {
     transition: none;
+    animation: none !important;
   }
 
   .timer-readout--running::before,
