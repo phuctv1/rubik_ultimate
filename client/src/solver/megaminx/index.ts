@@ -1,0 +1,1 @@
+export { solveMegaminx } from './solverMegaminx';
