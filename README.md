@@ -34,8 +34,8 @@ Every move, scramble, parity fix, and solution sequence is mathematically verifi
 </p>
 
 <p align="center">
-  <img src="screenshots/02-algorithm-library.png" alt="Algorithm library displaying verified 4×4 parity cases" width="100%">
-  <br><em>Algorithm library with verified 4×4 OLL and PLL parity cases.</em>
+  <img src="screenshots/02-algorithm-library.png" alt="Algorithm library showing cube moves as color-coded notation chips" width="100%">
+  <br><em>Algorithm library with color-coded, easy-to-scan move notation.</em>
 </p>
 
 <p align="center">

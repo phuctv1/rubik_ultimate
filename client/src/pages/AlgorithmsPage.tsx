@@ -22,6 +22,46 @@ import { useCubeStore } from '../stores/useCubeStore';
 import { useTimerStore } from '../stores/useTimerStore';
 import { useAppStore } from '../stores/useAppStore';
 
+const MOVE_COLORS: Record<string, string> = {
+  U: 'text-ink-primary',
+  D: 'text-amber-500',
+  R: 'text-rose-500',
+  L: 'text-orange-500',
+  F: 'text-emerald-500',
+  B: 'text-blue-500',
+  x: 'text-violet-500',
+  y: 'text-violet-500',
+  z: 'text-violet-500',
+  M: 'text-cyan-500',
+  E: 'text-cyan-500',
+  S: 'text-cyan-500',
+};
+
+const AlgorithmSequence: React.FC<{ algorithm: string; compact?: boolean }> = ({
+  algorithm,
+  compact = false,
+}) => (
+  <div
+    aria-label={`Algorithm: ${algorithm}`}
+    className={`flex flex-wrap items-center ${
+      compact ? 'gap-1' : 'gap-1.5'
+    } rounded-lg border border-subtle bg-canvas ${
+      compact ? 'p-2' : 'p-2.5'
+    }`}
+  >
+    {algorithm.split(/\s+/).map((move, index) => (
+      <span
+        key={`${move}-${index}`}
+        className={`inline-flex items-center justify-center rounded-md border border-subtle bg-elevated font-mono font-semibold leading-none ${
+          MOVE_COLORS[move[0]] ?? 'text-accent'
+        } ${compact ? 'min-h-6 px-1.5 text-[11px]' : 'min-h-7 px-2 text-xs'}`}
+      >
+        {move}
+      </span>
+    ))}
+  </div>
+);
+
 export const AlgorithmsPage: React.FC = () => {
   const puzzle = useCubeStore((s) => s.puzzle);
   const setPuzzle = useCubeStore((s) => s.setPuzzle);
@@ -178,7 +218,7 @@ export const AlgorithmsPage: React.FC = () => {
               return (
                 <div key={alg.id} className="rounded-lg bg-canvas border border-subtle p-3 text-xs space-y-1.5">
                   <div className="font-bold text-ink-primary">{alg.name}</div>
-                  <div className="font-mono text-emerald-500 text-[11px]">{alg.algorithm}</div>
+                  <AlgorithmSequence algorithm={alg.algorithm} compact />
                   <div className="flex gap-3 text-[11px] text-ink-secondary font-mono">
                     <span>HTM: {htm}</span>
                     <span>QTM: {qtm}</span>
@@ -256,9 +296,7 @@ export const AlgorithmsPage: React.FC = () => {
                   </div>
                 </div>
 
-                <p className="font-mono text-xs text-emerald-500 bg-canvas border border-subtle rounded-lg p-2.5">
-                  {alg.algorithm}
-                </p>
+                <AlgorithmSequence algorithm={alg.algorithm} />
 
                 {alg.recognition && (
                   <p className="text-[11px] text-ink-secondary">
