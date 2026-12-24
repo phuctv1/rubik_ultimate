@@ -26,6 +26,25 @@ Every move, scramble, parity fix, and solution sequence is mathematically verifi
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img src="screenshots/01-simulator.png" alt="Interactive 3D simulator showing a scrambled 3×3 cube" width="100%">
+  <br><em>Interactive 3D simulator with live move controls and a scrambled 3×3 cube.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/02-algorithm-library.png" alt="Algorithm library displaying verified 4×4 parity cases" width="100%">
+  <br><em>Algorithm library with verified 4×4 OLL and PLL parity cases.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/03-training.png" alt="Adaptive training session for 4×4 center building" width="100%">
+  <br><em>Adaptive training session with a live 4×4 center-building case.</em>
+</p>
+
+---
+
 ## Key Capabilities
 
 ### 1. Interactive 3D WebGL Simulator (`RubiksCube3D` & `Megaminx3D`)
