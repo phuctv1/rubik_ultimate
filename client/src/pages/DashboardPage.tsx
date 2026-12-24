@@ -138,9 +138,9 @@ export const DashboardPage: React.FC = () => {
   }, [trend]);
 
   return (
-    <div className="h-full overflow-y-auto p-5 md:p-6 bg-canvas space-y-5">
+    <div className="dashboard-page h-full overflow-y-auto p-5 md:p-6 bg-canvas space-y-5">
       {/* Header + Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="dashboard-header flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-bold text-ink-primary">Speedcubing Dashboard</h1>
           <p className="text-xs text-ink-secondary mt-0.5">
@@ -194,7 +194,7 @@ export const DashboardPage: React.FC = () => {
 
           <button
             onClick={() => setActivePage('timer')}
-            className="px-3 py-1.5 rounded-lg bg-accent text-white font-semibold text-xs hover:opacity-90"
+            className="dashboard-open-timer px-3 py-1.5 rounded-lg bg-accent text-white font-semibold text-xs hover:opacity-90"
           >
             Open Timer
           </button>
@@ -214,11 +214,11 @@ export const DashboardPage: React.FC = () => {
           return (
             <div
               key={card.label}
-              className="rounded-xl bg-panel border border-subtle p-4 space-y-1.5 shadow-subtle"
+              className="dashboard-kpi rounded-xl bg-panel border border-subtle p-4 space-y-1.5 shadow-subtle"
             >
               <div className="flex items-center justify-between text-[11px] text-ink-secondary">
                 <span>{card.label}</span>
-                <Icon className="w-3.5 h-3.5 text-ink-muted" />
+                <Icon className="dashboard-kpi-icon w-3.5 h-3.5 text-ink-muted" />
               </div>
               <div className={`text-2xl font-mono font-bold tabular-nums ${card.accent}`}>
                 {card.value}
@@ -230,7 +230,7 @@ export const DashboardPage: React.FC = () => {
 
       {/* Interactive Trend Chart & Personal Records */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 rounded-xl bg-panel border border-subtle p-4 space-y-3">
+        <div className="dashboard-panel dashboard-chart lg:col-span-2 rounded-xl bg-panel border border-subtle p-4 space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-ink-primary">Performance Trend</h2>
@@ -264,20 +264,20 @@ export const DashboardPage: React.FC = () => {
             </div>
           ) : (
             <div className="relative">
-              <svg viewBox={`0 0 ${chartGeom.w} ${chartGeom.h}`} className="w-full h-48 overflow-visible">
+              <svg viewBox={`0 0 ${chartGeom.w} ${chartGeom.h}`} className="dashboard-chart-svg w-full h-48 overflow-visible">
                 <line x1="16" y1="16" x2={chartGeom.w - 16} y2="16" stroke="currentColor" className="text-subtle" strokeDasharray="3 3" />
                 <line x1="16" y1={chartGeom.h - 16} x2={chartGeom.w - 16} y2={chartGeom.h - 16} stroke="currentColor" className="text-subtle" />
                 {chartGeom.singlePath && (
-                  <path d={chartGeom.singlePath} fill="none" stroke="#06b6d4" strokeWidth="1.75" strokeOpacity="0.65" />
+                  <path d={chartGeom.singlePath} pathLength="1" className="dashboard-chart-line" fill="none" stroke="#06b6d4" strokeWidth="1.75" strokeOpacity="0.65" />
                 )}
                 {chartGeom.ao5Path && (
-                  <path d={chartGeom.ao5Path} fill="none" stroke="#f59e0b" strokeWidth="2" />
+                  <path d={chartGeom.ao5Path} pathLength="1" className="dashboard-chart-line dashboard-chart-line--ao5" fill="none" stroke="#f59e0b" strokeWidth="2" />
                 )}
                 {chartGeom.ao12Path && (
-                  <path d={chartGeom.ao12Path} fill="none" stroke="#8b5cf6" strokeWidth="2" />
+                  <path d={chartGeom.ao12Path} pathLength="1" className="dashboard-chart-line dashboard-chart-line--ao12" fill="none" stroke="#8b5cf6" strokeWidth="2" />
                 )}
                 {chartGeom.dots.map((d) => (
-                  <circle key={d.n} cx={d.x} cy={d.y} r="2.7" fill="#06b6d4">
+                  <circle key={d.n} cx={d.x} cy={d.y} r="2.7" className="dashboard-chart-dot" fill="#06b6d4">
                     <title>{`Solve #${d.n}: ${formatTimeMs(d.ms, decimals)}`}</title>
                   </circle>
                 ))}
@@ -292,13 +292,13 @@ export const DashboardPage: React.FC = () => {
 
         {/* Personal Records & Training Status */}
         <div className="space-y-4">
-          <div className="rounded-xl bg-panel border border-subtle p-4 space-y-2.5">
+          <div className="dashboard-panel rounded-xl bg-panel border border-subtle p-4 space-y-2.5">
             <h2 className="text-sm font-semibold text-ink-primary">Personal Records</h2>
             <div className="space-y-2">
               {personalRecords.map((pr) => (
                 <div
                   key={pr.puzzle}
-                  className="flex items-center justify-between rounded-lg bg-canvas border border-subtle px-3 py-2 text-xs"
+                  className="dashboard-record flex items-center justify-between rounded-lg bg-canvas border border-subtle px-3 py-2 text-xs"
                 >
                   <div>
                     <span className="font-mono font-bold text-accent">{pr.puzzle}</span>
@@ -317,7 +317,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-xl bg-panel border border-subtle p-4 space-y-2.5">
+          <div className="dashboard-panel dashboard-training rounded-xl bg-panel border border-subtle p-4 space-y-2.5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-ink-primary flex items-center gap-1.5">
                 <Dumbbell className="w-4 h-4 text-accent" /> Training Readiness
@@ -330,11 +330,11 @@ export const DashboardPage: React.FC = () => {
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-lg bg-canvas border border-subtle p-2.5">
+              <div className="dashboard-training-stat rounded-lg bg-canvas border border-subtle p-2.5">
                 <div className="text-[11px] text-ink-muted">Drills Logged</div>
                 <div className="text-lg font-mono font-bold text-ink-primary">{totalTrainingAttempts}</div>
               </div>
-              <div className="rounded-lg bg-canvas border border-subtle p-2.5">
+              <div className="dashboard-training-stat rounded-lg bg-canvas border border-subtle p-2.5">
                 <div className="text-[11px] text-ink-muted">SRS Due Now</div>
                 <div className="text-lg font-mono font-bold text-amber-500">{trainingDueCount}</div>
               </div>
@@ -345,7 +345,7 @@ export const DashboardPage: React.FC = () => {
 
       {/* Data-driven Insights + Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-xl bg-panel border border-subtle p-4 space-y-2.5">
+        <div className="dashboard-panel rounded-xl bg-panel border border-subtle p-4 space-y-2.5">
           <h2 className="text-sm font-semibold text-ink-primary flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-accent" /> Data Insights ({insightsPuzzle})
           </h2>
@@ -358,7 +358,7 @@ export const DashboardPage: React.FC = () => {
               {insights.map((ins) => (
                 <div
                   key={ins.id}
-                  className={`rounded-lg border px-3 py-2 text-xs ${
+                  className={`dashboard-insight rounded-lg border px-3 py-2 text-xs ${
                     ins.kind === 'positive'
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-300'
                       : ins.kind === 'warning'
@@ -373,7 +373,7 @@ export const DashboardPage: React.FC = () => {
           )}
         </div>
 
-        <div className="rounded-xl bg-panel border border-subtle p-4 space-y-2.5">
+        <div className="dashboard-panel rounded-xl bg-panel border border-subtle p-4 space-y-2.5">
           <h2 className="text-sm font-semibold text-ink-primary">Recent Activity</h2>
           {filteredSolves.length === 0 ? (
             <p className="text-xs text-ink-muted py-4">No recent solves in this view.</p>
@@ -382,7 +382,7 @@ export const DashboardPage: React.FC = () => {
               {filteredSolves.slice(0, 8).map((s) => (
                 <div
                   key={s.id}
-                  className="flex items-center justify-between text-xs bg-canvas px-3 py-2 rounded-lg border border-subtle"
+                  className="dashboard-activity-entry flex items-center justify-between text-xs bg-canvas px-3 py-2 rounded-lg border border-subtle"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="font-mono font-semibold text-accent">{s.puzzle}</span>
