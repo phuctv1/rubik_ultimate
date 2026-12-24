@@ -383,21 +383,32 @@ export const TimerPage: React.FC = () => {
         >
           {phase === 'inspecting' ||
           ((phase === 'holding_prepare' || phase === 'ready') && inspectionStartRef.current > 0) ? (
-            <div className="text-center space-y-2">
-              <div className="text-xs uppercase tracking-widest text-amber-500 font-semibold">
+            <div className={`timer-readout timer-readout--${phase} text-center space-y-2`}>
+              <div className="timer-phase-label text-xs uppercase tracking-widest text-amber-500 font-semibold">
                 WCA Inspection ({inspectionSeconds}s)
               </div>
               <div className={`${fontSizeClass} font-mono font-bold tabular-nums ${timerColor}`}>
                 {inspectionRemainSec > 0 ? Math.ceil(inspectionRemainSec) : inspectionPenalty}
               </div>
-              <p className="text-xs text-ink-secondary">
+              <p className="timer-hint text-xs text-ink-secondary">
                 {inspectionRemainSec <= inspectionSeconds - 8 && inspectionRemainSec > 0
                   ? '8s / 12s warning — Hold Space or Touch until green to start'
                   : 'Hold Spacebar (or Touch) until green, then release'}
               </p>
             </div>
           ) : (
-            <div className="text-center space-y-3">
+            <div className={`timer-readout timer-readout--${phase} text-center space-y-3`}>
+              <div className="timer-phase-label text-[10px] uppercase tracking-[0.24em] font-semibold text-ink-muted">
+                {phase === 'running'
+                  ? '● Live solve'
+                  : phase === 'ready'
+                  ? 'Ready · release to start'
+                  : phase === 'holding_prepare'
+                  ? 'Hold to prepare'
+                  : phase === 'stopped'
+                  ? 'Solve complete'
+                  : 'Speed timer'}
+              </div>
               <div
                 data-testid="timer-display"
                 className={`${fontSizeClass} font-mono font-bold tabular-nums tracking-tight ${timerColor}`}
@@ -408,7 +419,7 @@ export const TimerPage: React.FC = () => {
                   ? `${formatTimeMs(activeSolveForPenalty.effectiveTimeMs, timerDecimals)}+`
                   : formatTimeMs(displayMs, timerDecimals)}
               </div>
-              <p className="text-xs text-ink-muted">
+              <p className="timer-hint text-xs text-ink-muted">
                 {phase === 'running'
                   ? 'Press Space or Tap anywhere to stop'
                   : inspectionEnabled
