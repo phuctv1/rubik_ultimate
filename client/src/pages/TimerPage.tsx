@@ -421,7 +421,7 @@ export const TimerPage: React.FC = () => {
       {/* Main Timer Area */}
       <div className="flex-1 flex flex-col justify-between p-4 md:p-6 bg-canvas select-none">
         {/* Top Scramble Bar */}
-        <div className="max-w-3xl mx-auto w-full bg-panel border border-subtle rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-subtle">
+        <div className="timer-scramble-bar max-w-3xl mx-auto w-full bg-panel border border-subtle rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-subtle">
           <div className="flex-1 text-center font-mono text-sm md:text-base text-ink-primary tracking-wide">
             {scramble}
           </div>
@@ -437,7 +437,7 @@ export const TimerPage: React.FC = () => {
             <button
               onClick={refreshScramble}
               title="New Scramble"
-              className="p-2 rounded-lg bg-elevated hover:bg-surface-700 text-accent border border-subtle"
+              className="timer-scramble-refresh p-2 rounded-lg bg-elevated hover:bg-surface-700 text-accent border border-subtle"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
@@ -481,7 +481,7 @@ export const TimerPage: React.FC = () => {
           }}
           onPointerUp={() => releaseHold()}
           data-testid="timer-pad"
-          className="flex-1 flex flex-col items-center justify-center cursor-pointer touch-none py-6"
+          className="timer-pad flex-1 flex flex-col items-center justify-center cursor-pointer touch-none py-6"
         >
           {phase === 'inspecting' ||
           ((phase === 'holding_prepare' || phase === 'ready') && inspectionStartRef.current > 0) ? (
@@ -535,7 +535,7 @@ export const TimerPage: React.FC = () => {
           {activeSolveForPenalty && phase !== 'running' && (
             <div
               onPointerDown={(e) => e.stopPropagation()}
-              className="mt-5 flex items-center gap-2"
+              className="timer-penalty-controls mt-5 flex items-center gap-2"
             >
               {(['OK', '+2', 'DNF'] as PenaltyType[]).map((pen) => (
                 <button
@@ -582,7 +582,7 @@ export const TimerPage: React.FC = () => {
               type="button"
               onClick={() => item.inspect && setInspectAvgN(item.inspect)}
               disabled={!item.inspect || stats.count < (item.inspect ?? 999)}
-              className="bg-panel border border-subtle rounded-xl px-3 py-2 text-center hover:border-strong transition disabled:cursor-default"
+              className="timer-stat-card bg-panel border border-subtle rounded-xl px-3 py-2 text-center hover:border-strong transition disabled:cursor-default"
             >
               <div className="text-[11px] text-ink-secondary flex items-center justify-center gap-1">
                 {item.label}
@@ -688,7 +688,7 @@ export const TimerPage: React.FC = () => {
             filteredHistory.map((s, idx) => (
               <div
                 key={s.id}
-                className="bg-canvas border border-subtle rounded-lg px-2.5 py-2 text-xs space-y-1"
+                className="timer-history-entry bg-canvas border border-subtle rounded-lg px-2.5 py-2 text-xs space-y-1"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">

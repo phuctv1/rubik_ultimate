@@ -154,6 +154,133 @@
   transition: color 220ms ease;
 }
 
+.timer-scramble-bar {
+  animation: scramble-bar-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.timer-scramble-bar:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 10px 28px rgb(15 23 42 / 9%);
+}
+
+.timer-scramble-refresh svg {
+  transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.timer-scramble-refresh:hover svg {
+  transform: rotate(90deg);
+}
+
+.timer-scramble-refresh:active svg {
+  transform: rotate(180deg) scale(0.88);
+}
+
+.timer-pad {
+  transition: background-color 240ms ease;
+}
+
+.timer-pad:active .timer-readout {
+  transform: scale(0.985);
+}
+
+.timer-readout [data-testid='timer-display'] {
+  transition:
+    color 240ms ease,
+    text-shadow 240ms ease;
+}
+
+.timer-penalty-controls {
+  animation: penalty-controls-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.timer-penalty-controls button {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.timer-penalty-controls button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgb(15 23 42 / 12%);
+}
+
+.timer-penalty-controls button:active {
+  transform: scale(0.94);
+}
+
+.timer-stat-card {
+  animation: stat-card-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.timer-stat-card:nth-child(2) {
+  animation-delay: 35ms;
+}
+
+.timer-stat-card:nth-child(3) {
+  animation-delay: 70ms;
+}
+
+.timer-stat-card:nth-child(4) {
+  animation-delay: 105ms;
+}
+
+.timer-stat-card:nth-child(5) {
+  animation-delay: 140ms;
+}
+
+.timer-stat-card:nth-child(6) {
+  animation-delay: 175ms;
+}
+
+.timer-stat-card:not(:disabled):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgb(15 23 42 / 10%);
+}
+
+.timer-stat-card:active:not(:disabled) {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.timer-history-entry {
+  animation: history-entry-in 260ms ease-out both;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.timer-history-entry:nth-child(2) {
+  animation-delay: 25ms;
+}
+
+.timer-history-entry:nth-child(3) {
+  animation-delay: 50ms;
+}
+
+.timer-history-entry:nth-child(4) {
+  animation-delay: 75ms;
+}
+
+.timer-history-entry:nth-child(5) {
+  animation-delay: 100ms;
+}
+
+.timer-history-entry:hover {
+  transform: translateX(-3px);
+  border-color: var(--border-strong);
+  box-shadow: 0 4px 12px rgb(15 23 42 / 8%);
+}
+
 .scramble-net-panel {
   animation: scramble-panel-in 260ms ease-out both;
 }
@@ -205,6 +332,50 @@
   }
   50% {
     opacity: 1;
+  }
+}
+
+@keyframes scramble-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes penalty-controls-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes stat-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes history-entry-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
@@ -298,6 +469,14 @@
   .timer-readout,
   .timer-readout::before,
   .timer-hint,
+  .timer-scramble-bar,
+  .timer-pad,
+  .timer-readout [data-testid='timer-display'],
+  .timer-penalty-controls,
+  .timer-penalty-controls button,
+  .timer-stat-card,
+  .timer-history-entry,
+  .timer-scramble-refresh svg,
   .scramble-net-panel,
   .scramble-net-face,
   .scramble-net-sticker {
@@ -306,7 +485,11 @@
   }
 
   .timer-readout--running::before,
-  .timer-readout--running .timer-phase-label {
+  .timer-readout--running .timer-phase-label,
+  .timer-scramble-bar,
+  .timer-penalty-controls,
+  .timer-stat-card,
+  .timer-history-entry {
     animation: none;
   }
 }
