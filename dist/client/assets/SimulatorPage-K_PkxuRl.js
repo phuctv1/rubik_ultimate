@@ -1,4 +1,4 @@
-import{j as t}from"./three-vendor-DM5KnYzk.js";import{R as V}from"./RubiksCube3D-B_Et_YC8.js";import{a as l}from"./react-vendor-iO1vgCrK.js";import{c as m,a,b,i as q,v as W,U as $,R as X,j as Y,S as Z,C as J,k as Q,p as ee}from"./index-8SdNIQi-.js";import{P as te}from"./play-DAw76s2m.js";import{G as se}from"./gauge-BOHqRtue.js";/**
+import{j as t}from"./three-vendor-DM5KnYzk.js";import{R as V}from"./RubiksCube3D-7fwUaZAl.js";import{a as l}from"./react-vendor-iO1vgCrK.js";import{c as m,a,b,i as q,v as W,U as $,R as X,j as Y,S as Z,C as J,k as Q,p as ee}from"./index-CUDdK9Ck.js";import{P as te}from"./play-BSaTgNZx.js";import{G as se}from"./gauge-DSbmGpbI.js";/**
  * @license lucide-react v0.468.0 - ISC
  *
  * This source code is licensed under the ISC license.

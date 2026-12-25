@@ -51,6 +51,8 @@ const EDGE3_FACELETS: [number, number][] = (() => {
   ];
 })();
 
+export type ScrambleLevel = 'easy' | 'medium' | 'hard';
+
 function shuffle<T>(arr: T[]): T[] {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -155,7 +157,11 @@ export function generateRandomLegal3x3State(): CubeState {
 /**
  * Generates a move-based WCA-style scramble for 2x2, 3x3, 4x4, 5x5, or Megaminx.
  */
-export function generateMoveScramble(puzzle: PuzzleType, length?: number): string {
+export function generateMoveScramble(
+  puzzle: PuzzleType,
+  length?: number,
+  level: ScrambleLevel = 'hard'
+): string {
   const modifiers = ['', "'", '2'];
   if (puzzle === '2x2') {
     const faces = ['U', 'R', 'F'];
@@ -206,7 +212,7 @@ export function generateMoveScramble(puzzle: PuzzleType, length?: number): strin
       puzzle === '4x4'
         ? ['Uw', 'Rw', 'Fw']
         : ['Uw', 'Dw', 'Lw', 'Rw', 'Fw', 'Bw'];
-    const allBases = [...outer, ...wide];
+    const allBases = level === 'easy' ? outer : [...outer, ...wide];
     const axisOf: Record<string, number> = {
       U: 0, D: 0, Uw: 0, Dw: 0,
       L: 1, R: 1, Lw: 1, Rw: 1,
@@ -243,6 +249,17 @@ export function generateMoveScramble(puzzle: PuzzleType, length?: number): strin
     moves.push(Math.random() < 0.5 ? 'U' : "U'");
   }
   return moves.join(' ');
+}
+
+export function generateLevelScramble(puzzle: PuzzleType, level: ScrambleLevel): string {
+  const lengths: Record<PuzzleType, Record<ScrambleLevel, number>> = {
+    '2x2': { easy: 7, medium: 9, hard: 11 },
+    '3x3': { easy: 12, medium: 16, hard: 20 },
+    '4x4': { easy: 20, medium: 32, hard: 42 },
+    '5x5': { easy: 30, medium: 45, hard: 60 },
+    megaminx: { easy: 33, medium: 44, hard: 55 },
+  };
+  return generateMoveScramble(puzzle, lengths[puzzle][level], level);
 }
 
 export function generateRandomLegal4x4State(): { state: CubeState; scramble: string } {

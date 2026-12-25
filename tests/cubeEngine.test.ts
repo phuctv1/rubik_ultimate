@@ -4,6 +4,7 @@ import {
   applyMoves,
   createSolvedCube,
   cubeStatesEqual,
+  generateLevelScramble,
   generateMoveScramble,
   invertSequence,
   isSolved,
@@ -12,8 +13,39 @@ import {
   parseMove,
   parseMoves,
   PuzzleType,
+  ScrambleLevel,
   validateCubeState,
 } from '@client/cube-engine';
+
+describe('Timer scramble levels', () => {
+  it('creates valid, progressively longer scrambles for all five puzzle types', () => {
+    const expectedLengths: Record<PuzzleType, [number, number, number]> = {
+      '2x2': [7, 9, 11],
+      '3x3': [12, 16, 20],
+      '4x4': [20, 32, 42],
+      '5x5': [30, 45, 60],
+      megaminx: [33, 44, 55],
+    };
+    const levels: ScrambleLevel[] = ['easy', 'medium', 'hard'];
+
+    for (const puzzle of Object.keys(expectedLengths) as PuzzleType[]) {
+      const solved = createSolvedCube(puzzle);
+      const scrambles = levels.map((level, index) => {
+        const scramble = generateLevelScramble(puzzle, level);
+        expect(scramble.trim().split(/\s+/)).toHaveLength(expectedLengths[puzzle][index]);
+        expect(validateCubeState(applyMoves(solved, scramble)).valid).toBe(true);
+        return scramble;
+      });
+
+      expect(scrambles[0]).not.toBe(scrambles[1]);
+      expect(scrambles[1]).not.toBe(scrambles[2]);
+    }
+
+    for (const puzzle of ['4x4', '5x5'] as PuzzleType[]) {
+      expect(generateLevelScramble(puzzle, 'easy')).not.toMatch(/\bw\b/);
+    }
+  });
+});
 
 describe('Cube State Engine & Move Engine (2x2, 3x3, 4x4)', () => {
   it('initializes solved cubes with valid state', () => {

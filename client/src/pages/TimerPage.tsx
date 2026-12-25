@@ -24,13 +24,14 @@ import {
   MEGAMINX_COLORS,
   MEGAMINX_FACE_NAMES,
   PenaltyType,
+  ScrambleLevel,
   SolveRecord,
   WCA_COLORS,
+  generateLevelScramble,
 } from '../cube-engine';
 import { useCubeStore } from '../stores/useCubeStore';
 import { useTimerStore } from '../stores/useTimerStore';
 import { useAppStore } from '../stores/useAppStore';
-import { generateRandomStateScrambleAsync } from '../solver/solveDispatcher';
 import {
   computeSessionStats,
   computeTrimmedAverageDetails,
@@ -44,6 +45,12 @@ type TimerPhase =
   | 'ready'
   | 'running'
   | 'stopped';
+
+const SCRAMBLE_LEVELS: { value: ScrambleLevel; label: string }[] = [
+  { value: 'easy', label: 'Dễ' },
+  { value: 'medium', label: 'Trung bình' },
+  { value: 'hard', label: 'Khó' },
+];
 
 const SCRAMBLE_NET_FACES: {
   name: FaceName;
@@ -226,6 +233,7 @@ export const TimerPage: React.FC = () => {
   );
   const stats = useMemo(() => computeSessionStats(sessionSolves), [sessionSolves]);
 
+  const [scrambleLevel, setScrambleLevel] = useState<ScrambleLevel>('medium');
   const [scramble, setScramble] = useState('Generating scramble...');
   const [showScrambleNet, setShowScrambleNet] = useState(false);
   const [phase, setPhase] = useState<TimerPhase>('idle');
@@ -258,18 +266,20 @@ export const TimerPage: React.FC = () => {
   const inspectionPenaltyRef = useRef<PenaltyType>('OK');
   inspectionPenaltyRef.current = inspectionPenalty;
 
-  const refreshScramble = useCallback(async () => {
-    const scr = await generateRandomStateScrambleAsync(puzzle);
-    setScramble(scr);
-  }, [puzzle]);
+  const refreshScramble = useCallback(() => {
+    setScramble(generateLevelScramble(puzzle, scrambleLevel));
+  }, [puzzle, scrambleLevel]);
 
   useEffect(() => {
     refreshScramble();
+  }, [refreshScramble]);
+
+  useEffect(() => {
     setPhase('idle');
     setDisplayMs(0);
     setInspectionPenalty('OK');
     inspectionStartRef.current = 0;
-  }, [puzzle, refreshScramble]);
+  }, [puzzle]);
 
   // High-precision rAF loop using performance.now()
   useEffect(() => {
@@ -498,6 +508,26 @@ export const TimerPage: React.FC = () => {
             {scramble}
           </div>
           <div className="flex items-center gap-1.5">
+            <label className="sr-only" htmlFor="timer-scramble-level">
+              Mức độ scramble
+            </label>
+            <select
+              id="timer-scramble-level"
+              aria-label="Mức độ scramble"
+              value={scrambleLevel}
+              onChange={(event) => {
+                const level = SCRAMBLE_LEVELS.find(({ value }) => value === event.target.value);
+                if (level) setScrambleLevel(level.value);
+              }}
+              disabled={phase !== 'idle' && phase !== 'stopped'}
+              className="max-w-28 rounded-lg border border-subtle bg-elevated px-2 py-1.5 text-xs text-ink-primary disabled:opacity-50"
+            >
+              {SCRAMBLE_LEVELS.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
             {inspectionEnabled && phase === 'idle' && (
               <button
                 onClick={startInspection}
