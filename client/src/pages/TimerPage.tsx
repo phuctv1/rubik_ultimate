@@ -19,6 +19,10 @@ import {
   CubeState,
   FaceIndex,
   FaceName,
+  getMegaminxFaces,
+  getMegaminxStickers,
+  MEGAMINX_COLORS,
+  MEGAMINX_FACE_NAMES,
   PenaltyType,
   SolveRecord,
   WCA_COLORS,
@@ -56,6 +60,10 @@ const SCRAMBLE_NET_FACES: {
 ];
 
 function ScrambleNet({ state }: { state: CubeState }) {
+  if (state.puzzle === 'megaminx') {
+    return <MegaminxScrambleNet state={state} />;
+  }
+
   return (
     <div
       role="img"
@@ -92,6 +100,70 @@ function ScrambleNet({ state }: { state: CubeState }) {
           </span>
         </div>
       ))}
+    </div>
+  );
+}
+
+function MegaminxScrambleNet({ state }: { state: CubeState }) {
+  const faces = getMegaminxFaces();
+  const stickers = getMegaminxStickers();
+
+  return (
+    <div
+      role="img"
+      aria-label="2D unfolded megaminx scramble"
+      data-testid="scramble-net"
+      className="scramble-net mx-auto grid w-full max-w-[30rem] grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4"
+    >
+      {MEGAMINX_FACE_NAMES.map((name, faceIndex) => {
+        const face = faces[faceIndex];
+        const outer = face.outerVertices.map((vertex) => ({
+          x: vertex.x * face.uAxis.x + vertex.y * face.uAxis.y + vertex.z * face.uAxis.z,
+          y: -(vertex.x * face.vAxis.x + vertex.y * face.vAxis.y + vertex.z * face.vAxis.z),
+        }));
+        const minX = Math.min(...outer.map(({ x }) => x));
+        const maxX = Math.max(...outer.map(({ x }) => x));
+        const minY = Math.min(...outer.map(({ y }) => y));
+        const maxY = Math.max(...outer.map(({ y }) => y));
+        const scale = 88 / Math.max(maxX - minX, maxY - minY);
+        const pointsFor = (vertices: typeof face.outerVertices) =>
+          vertices
+            .map((vertex) => {
+              const x = vertex.x * face.uAxis.x + vertex.y * face.uAxis.y + vertex.z * face.uAxis.z;
+              const y = -(vertex.x * face.vAxis.x + vertex.y * face.vAxis.y + vertex.z * face.vAxis.z);
+              return `${50 + (x - (minX + maxX) / 2) * scale},${50 + (y - (minY + maxY) / 2) * scale}`;
+            })
+            .join(' ');
+
+        return (
+          <div
+            key={name}
+            aria-label={`${name} face`}
+            className="scramble-net-face relative aspect-square min-w-0"
+          >
+            <svg aria-hidden="true" className="h-full w-full" viewBox="0 0 100 100">
+              <polygon points={pointsFor(face.outerVertices)} fill="#09090b" />
+              {stickers
+                .filter((sticker) => sticker.face === faceIndex)
+                .map((sticker) => (
+                  <polygon
+                    key={sticker.index}
+                    data-testid="scramble-net-sticker"
+                    className="scramble-net-sticker"
+                    points={pointsFor(sticker.vertices)}
+                    fill={MEGAMINX_COLORS[state.stickers[sticker.index]]}
+                    stroke="#09090b"
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                  />
+                ))}
+            </svg>
+            <span className="absolute -top-4 left-0 text-[9px] font-mono font-bold text-ink-muted">
+              {name}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -168,7 +240,7 @@ export const TimerPage: React.FC = () => {
   const [noteDraft, setNoteDraft] = useState('');
   const scrambleNetState = useMemo(
     () =>
-      puzzle === 'megaminx' || scramble === 'Generating scramble...'
+      scramble === 'Generating scramble...'
         ? null
         : applyMoves(createSolvedCube(puzzle), scramble),
     [puzzle, scramble]
@@ -467,7 +539,7 @@ export const TimerPage: React.FC = () => {
               <ScrambleNet state={scrambleNetState} />
             ) : (
               <p className="py-8 text-center text-xs text-ink-muted">
-                The 2D net is available for 2×2 to 5×5 cube scrambles.
+                The 2D net is not available for this scramble.
               </p>
             )}
           </section>

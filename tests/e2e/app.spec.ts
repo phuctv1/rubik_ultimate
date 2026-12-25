@@ -1,6 +1,20 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Rubik Ultimate 2.0 E2E', () => {
+  test('shows all Megaminx stickers in the speed timer 2D scramble net', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('puzzle-select-megaminx').click();
+    await page.getByTestId('nav-timer').click();
+    await expect(page.getByTestId('timer-display')).toBeVisible();
+    await page.getByRole('button', { name: '2D', exact: true }).click();
+    await expect(page.getByTestId('scramble-net')).toHaveAttribute(
+      'aria-label',
+      '2D unfolded megaminx scramble'
+    );
+    await expect(page.getByTestId('scramble-net-sticker')).toHaveCount(132);
+    await expect(page.getByTestId('scramble-net').locator('[aria-label$=" face"]')).toHaveCount(12);
+  });
+
   test('navigates all views, Ctrl+K command palette, scrambles, solves & compares 2x2/3x3, records timer & persists across reload', async ({
     page,
   }) => {
